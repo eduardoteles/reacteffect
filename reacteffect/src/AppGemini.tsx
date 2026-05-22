@@ -1,20 +1,26 @@
 import { useState } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import ResponseComponent from "./components/ResponseComponent";
+import { createContext } from "react";
 
-const genAI = new GoogleGenerativeAI(INSERT_API_KEY_HERE);
+const genAI = new GoogleGenerativeAI('AIzaSyCgO13Km0qb_G5_SE2o8qbN6GS3cjY4fmU');
+
+export const CounterContext = createContext<{ value: number }>({ value: 0 });
 
 function AppGemini() {
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
+  const [counter, setCounter] = useState(0);
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setResponse("");
 
     try {
       const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+      setCounter(counter + 1);
       const result = await model.generateContent(prompt);
       setResponse(result.response.text());
     } catch (error) {
@@ -39,9 +45,14 @@ function AppGemini() {
           {loading ? "Thinking..." : "Submit"}
         </button>
       </form>
-      <div style={{ marginTop: "20px", whiteSpace: "pre-wrap" }}>
-        <strong>Response:</strong> {response}
-      </div>
+
+      <CounterContext.Provider value={{ value: counter }}>
+        <ResponseComponent response={response} />
+      </CounterContext.Provider>
+
+
+      <p>O número de pedidos até à data foi de {counter}</p>
+
     </div>
   );
 }
